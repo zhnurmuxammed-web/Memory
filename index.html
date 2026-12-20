@@ -345,7 +345,7 @@ document.getElementById('files').addEventListener('change', async (e) => {
       uploader_name: currentUser
     }]);
 
-    if (dbErr) {
+    if (dbErr) {console.log(dbErr);
       status.textContent = 'Деректер қорына сақтау қатесі: ' + dbErr.message;
     }
   }
