@@ -74,20 +74,37 @@ footer{text-align:center;padding:30px;color:#927c66}
 </section>
 
 <section class="card">
- <h2>Our memories ♡</h2>
- <p>Суреттеріңді осында қос.</p>
- <label class="upload" for="files">
-  <span style="font-size:30px">＋</span><br>
-  Суреттерді таңдау
- </label>
- <input id="files" type="file" accept="image/*" multiple hidden>
- <div id="gallery"></div>
+
+<h2>Our memories ♡</h2>
+
+<p>Some beautiful moments to remember...</p>
+
+<div id="gallery">
+  <div class="photo">
+    <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700"
+         alt="Beautiful sunset">
+    <small>Beautiful moments ♡</small>
+  </div>
+
+  <div class="photo">
+    <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700"
+         alt="Beautiful nature">
+    <small>Memories forever ♡</small>
+  </div>
+
+  <div class="photo">
+    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700"
+         alt="Nature">
+    <small>Special moments ♡</small>
+  </div>
+</div>
 </section>
+
 </main>
 
 <div id="viewer" onclick="closeViewer()">
- <button>✕ Жабу</button>
- <img id="largeImage" alt="Үлкейтілген сурет">
+  <button>X Жабу</button>
+  <img id="largeImage" alt="Үлкейтілген сурет">
 </div>
 
 <footer>MEMORY © 2026 · Made for memories</footer>
