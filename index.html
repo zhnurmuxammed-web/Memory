@@ -3,390 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEMORY — Our moments</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>MEMORY: ортақ фото және видео альбомдар</title>
+<meta name="description" content="MEMORY: достарыңмен және отбасыңмен ортақ альбом жасап, фото мен видеоны бірге жинаңдар.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
+:root{--paper:#f2e7d5;--ink:#4c392b;--mute:#967d65;--line:#c9b69c;--blue:#79583e;--red:#a3483b;--tile:#e8dcc8}
 *{box-sizing:border-box}
-body{
- margin:0;background:#f2e7d5;color:#4c392b;
- font-family:Georgia,serif;
-}
-header{text-align:center;padding:45px 15px 20px}
-.logo{font-size:45px;letter-spacing:8px;margin:0}
-.subtitle{color:#967d65;font-style:italic}
-main{max-width:760px;margin:auto;padding:15px}
-.card{
- background:#fffaf1;padding:22px;margin:18px 0;
- border-radius:7px;box-shadow:0 5px 18px #67472a18;
-}
-h2{font-size:23px;font-weight:normal;margin-top:0}
-input{
- width:100%;padding:14px;border:1px solid #c9b69c;
- background:#fffdf8;border-radius:5px;font-size:16px;
- margin:7px 0;
-}
-button{
- background:#79583e;color:white;border:0;border-radius:5px;
- padding:13px 18px;font-size:15px;cursor:pointer;
-}
-button.secondary{background:#b69a7c}
-button.danger{background:#a3483b;margin-top:8px}
-button:disabled{opacity:0.6;cursor:not-allowed}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.actions button{flex:1}
-.upload{
- display:block;text-align:center;padding:22px;
- border:2px dashed #c5ad90;border-radius:7px;
- cursor:pointer;margin:15px 0;color:#76563d;
-}
-.upload input{display:none}
-#albumHeader{
- display:flex;justify-content:space-between;align-items:center;
- flex-wrap:wrap;gap:10px;border-bottom:1px solid #e5d8c5;
- padding-bottom:12px;margin-bottom:15px;
-}
-.badge{
- font-size:13px;background:#e8dcc8;padding:4px 10px;
- border-radius:12px;color:#5a4332;
-}
-.keys-box{
- background:#f6efe2;padding:14px;border-radius:6px;
- margin-top:12px;border:1px solid #dfd0b8;font-size:14px;
-}
-#gallery{display:flex;flex-direction:column;align-items:center}
-.photo{
- background:white;padding:12px 12px 24px;
- width:min(100%,390px);margin:18px auto;
- box-shadow:0 5px 15px #0002;
- text-align:center;
-}
-.photo img, .photo video{width:100%;display:block;cursor:pointer;border-radius:2px}
-.photo small{display:block;margin-top:10px;color:#927b64;font-size:14px}
-.photo .btn-row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.photo .btn-row button{padding:8px 14px;font-size:13px;margin:0}
-#viewer{
- display:none;position:fixed;inset:0;background:#17120eeF;
- z-index:10;align-items:center;justify-content:center;padding:15px;
-}
-#viewer img, #viewer video{max-width:100%;max-height:82vh;object-fit:contain}
-#viewer button{position:absolute;top:15px;right:15px}
-.status{margin-top:10px;font-size:14px;color:#79583e;text-align:center}
-footer{text-align:center;padding:30px;color:#927c66}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"PT Serif",serif;font-size:17px;line-height:1.5}
+header{max-width:1100px;margin:0 auto;padding:44px 20px 12px}
+.logo{font:800 clamp(44px,13vw,120px)/0.9 Unbounded,"PT Sans",sans-serif;letter-spacing:-0.02em;margin:0}
+.sub{margin:14px 0 0;color:var(--mute);max-width:34ch}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.panel{border-top:3px solid var(--ink);padding-top:22px;margin-top:22px}
+.forms{display:grid;gap:14px;max-width:460px}
+label{font-weight:700;font-size:15px}
+input[type=text]{width:100%;padding:13px 14px;margin-top:5px;border:1.5px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);font:inherit}
+input[type=text]:focus,button:focus-visible,.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:700 16px "PT Sans",sans-serif;padding:13px 20px;border:1.5px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{padding:7px 12px;font-size:14px}
+button.del{border-color:var(--red);background:transparent;color:var(--red)}
+button:disabled{opacity:.5}
+.msg{min-height:1.5em;color:var(--mute);margin:0}
+.msg.err{color:var(--red)}
+.keys{border:1.5px solid var(--ink);padding:16px;margin-top:14px;display:none}
+.keys code{font:700 18px ui-monospace,monospace;user-select:all;background:var(--tile);padding:2px 8px}
+.keys p{margin:6px 0}
+:root{--wall:#e2d5bf;--rail:#eee2cc}
+.wall{--u:clamp(64px,17vw,128px);position:relative;background:var(--wall);border-top:14px solid var(--rail);border-radius:4px;padding:58px 14px 22px;min-height:75vh}
+.leave{position:absolute;top:14px;left:14px;padding:6px 12px;font-size:13px;background:transparent;color:var(--ink)}
+.plaque{width:min(270px,72%);margin:0 auto 30px;text-align:center;background:#f3efe4;color:#2b2218;padding:10px 14px;border-radius:6px;box-shadow:0 8px 18px #0003;font-family:"PT Serif",Georgia,serif}
+.plaque small{display:block;color:#8a7d68;font-size:13px}
+.plaque h2{font:400 22px/1.25 "PT Serif",Georgia,serif;margin:2px 0 0;overflow-wrap:anywhere}
+.frames{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u)*.3) calc(var(--u)*.24)}
+.fr{appearance:none;display:block;padding:calc(var(--u)*.085);background:#f6f1e4;cursor:pointer;position:relative;box-shadow:0 6px 14px #0004;border:calc(var(--u)*.07) solid #c9a54a}
+.fr img,.fr video{display:block;height:calc(var(--u)*var(--k,1));width:auto;min-width:calc(var(--u)*.6);max-width:calc(100vw - 90px);object-fit:cover;pointer-events:none}
+.f0{border-image:linear-gradient(135deg,#ecd58f,#b48a2c 45%,#f0dc9a 70%,#9d7620) 1}
+.f1{border-image:linear-gradient(135deg,#7d5543,#4a2f21 50%,#6b4636) 1}
+.f2{border-image:linear-gradient(135deg,#e3d19a,#cdb775) 1;background:#fff;border-width:calc(var(--u)*.04)}
+.f3{border-radius:50%;padding:calc(var(--u)*.1);overflow:hidden}
+.f3 img,.f3 video{border-radius:50%;width:calc(var(--u)*.95);height:calc(var(--u)*.95);min-width:0}
+.vid::after{content:"▶";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--u)*.3);text-shadow:0 2px 8px #000a;pointer-events:none}
+.hint{text-align:center;font:italic 16px "PT Serif",Georgia,serif;color:#6e665a;margin:34px 0 0}
+.empty{text-align:center;color:#6e665a;padding:30px 10px;font-family:"PT Serif",Georgia,serif}
+.dock{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.pill{position:relative;background:#4a4540;color:#f1ebe0;border-radius:999px;padding:11px 22px;font:700 14px "PT Sans",sans-serif;cursor:pointer;box-shadow:0 8px 20px #0005;display:flex;align-items:center;gap:12px}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.pager{cursor:default;padding:6px 10px}
+.pager button{background:transparent;border:1px solid #8a8176;color:inherit;width:32px;height:32px;border-radius:50%;padding:0;font-size:18px;line-height:1}
+.pager button:disabled{opacity:.3}
+#upMsg{text-align:center;color:#4a4540}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.lbbox{max-width:min(1000px,100%);display:flex;flex-direction:column;gap:12px;align-items:center}
+#lbMedia img,#lbMedia video{max-width:100%;max-height:76vh;display:block}
+.lbbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#eee;width:100%}
+.lbbar button{background:#f1ebe0;color:#1b1713;border-color:#f1ebe0}
+.lbbar .del{background:transparent;color:#ff9b8f;border-color:#ff9b8f}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .08s}button:active{transform:translateY(1px)}}
+header{text-align:center;padding:44px 15px 20px}
+.logo{font:700 clamp(34px,11vw,45px)/1.2 Georgia,"PT Serif",serif;letter-spacing:8px;margin:0}
+.sub{margin:8px auto 0;max-width:none;color:#967d65;font-style:italic}
+#auth{background:#fffaf1;padding:22px;border:0;border-radius:7px;box-shadow:0 5px 18px #67472a18;margin:18px 0}
+#auth .welcome{font:400 23px/1.3 Georgia,"PT Serif",serif;margin:0 0 6px}
+#auth p{margin:0 0 10px}
+#auth .forms{max-width:none;gap:6px}
+#auth label{font-weight:400;font-size:14px;color:#967d65}
+#auth input[type=text]{background:#fffdf8;border:1px solid #c9b69c;border-radius:5px;font-size:16px;margin:4px 0 8px}
+#auth .row{gap:9px;margin-top:6px}
+#auth button{flex:1;background:#79583e;color:#fff;border:0;border-radius:5px;font:15px Georgia,"PT Serif",serif;padding:13px 18px}
+#auth button.ghost{background:#b69a7c}
+#auth .msg{text-align:center}
+#keys{background:#f6efe2;border:1px solid #dfd0b8;border-radius:6px;font-size:14px}
+#keys button{margin-top:8px;width:100%}
+#album{border-top:0;padding-top:0}
+.leave{border:1px solid #4c392b}
 </style>
 </head>
 <body>
 <header>
- <h1 class="logo">MEMORY</h1>
- <p class="subtitle">Keep your beautiful moments forever</p>
+  <h1 class="logo">MEMORY</h1>
+  <p class="sub">Keep your beautiful moments forever</p>
 </header>
-
 <main>
-  <section class="card" id="authCard">
-    <h2>Welcome to MEMORY</h2>
+  <section id="auth" class="panel">
+    <h2 class="welcome">Welcome to MEMORY</h2>
     <p>Барлық әдемі естеліктеріңді бір жерде сақта.</p>
-    <input id="albumName" placeholder="Альбом атауы">
-    <input id="albumKey" placeholder="Альбом кілті (кіру үшін)">
-    <input id="personName" placeholder="Сенің атың">
-    <div class="actions">
-      <button onclick="enterAlbum()">Альбомға кіру</button>
-      <button class="secondary" onclick="createAlbum()">+ Жаңа альбом</button>
+    <div class="forms">
+      <div><label for="aName">Альбом атауы</label><input type="text" id="aName" autocomplete="off"></div>
+      <div><label for="aKey">Кілт (альбомға кіру үшін)</label><input type="text" id="aKey" autocomplete="off"></div>
+      <div><label for="pName">Сенің атың</label><input type="text" id="pName" autocomplete="given-name"></div>
+      <div class="row">
+        <button id="enterBtn">Альбомға кіру</button>
+        <button id="newBtn" class="ghost">Жаңа альбом жасау</button>
+      </div>
+      <p id="authMsg" class="msg" role="status"></p>
     </div>
-    <div id="authStatus" class="status"></div>
-    <div id="createdKeys" class="keys-box" style="display:none"></div>
+    <div id="keys" class="keys"></div>
   </section>
 
-  <section class="card" id="albumSection" style="display:none">
-    <div id="albumHeader">
-      <div>
-        <h2 id="currentAlbumTitle" style="margin:0"></h2>
-        <span id="roleBadge" class="badge"></span>
-      </div>
-      <button class="secondary" onclick="leaveAlbum()" style="padding:8px 14px;font-size:13px">Шығу</button>
-    </div>
-
-    <label class="upload">
-      📷 Сурет немесе видео жүктеу үшін бас
-      <input type="file" id="files" multiple accept="image/*,video/*">
-    </label>
-    <div id="uploadStatus" class="status"></div>
-
-    <div id="gallery"></div>
-  </section>
-
-  <section class="card" id="demoCard">
-    <h2>Our memories ♡</h2>
-    <p>Some beautiful moments to remember...</p>
-    <div id="demoGallery">
-      <div class="photo">
-        <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700" alt="Beautiful sunset" onclick="openViewer(this.src,'image')">
-        <small>Beautiful moments ♡</small>
-      </div>
-      <div class="photo">
-        <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700" alt="Beautiful nature" onclick="openViewer(this.src,'image')">
-        <small>Memories forever ♡</small>
-      </div>
-    </div>
-  </section>
+  <section id="album" class="panel" hidden>
+  <div class="wall">
+    <button id="leave" class="leave ghost small" type="button">Шығу</button>
+    <div class="plaque"><small id="who"></small><h2 id="title"></h2></div>
+    <div id="grid" class="frames"></div>
+    <p class="hint">Естелікті ашу үшін рамканы бас</p>
+    <p id="upMsg" class="msg" role="status"></p>
+    <nav class="dock" aria-label="Альбом">
+      <label class="pill">Файл қосу<input type="file" id="files" multiple accept="image/*,video/*"></label>
+      <div class="pill pager"><button id="prev" type="button" aria-label="Алдыңғы қабырға">‹</button><span id="wallLabel"></span><button id="next" type="button" aria-label="Келесі қабырға">›</button></div>
+    </nav>
+  </div>
+</section>
 </main>
-
-<div id="viewer" onclick="closeViewer()">
-  <button>X Жабу</button>
-  <img id="largeImage" style="display:none" alt="Үлкейтілген сурет">
-  <video id="largeVideo" controls style="display:none" onclick="event.stopPropagation()"></video>
+<div id="lb" role="dialog" aria-modal="true">
+  <div class="lbbox">
+    <div id="lbMedia"></div>
+    <div class="lbbar"><span id="lbBy"></span>
+      <div class="row"><button id="lbDl" class="small" type="button">Жүктеп алу</button><button id="lbDel" class="small del" type="button">Өшіру</button><button id="lbClose" class="small" type="button">Жабу</button></div>
+    </div>
+  </div>
 </div>
-
-<footer>MEMORY © 2026 · Made for memories</footer>
 
 <script>
 const SUPABASE_URL = 'https://vmwakryzrwrgfnubxxlg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5--KipBWE2bJzlG-ef9mwA_l9-7acrU';
 const BUCKET = 'memory-photos';
-
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+let album = null, role = null, key = '', who = '';
 
-let currentAlbum = null;
-let currentRole = null;
-let currentUser = '';
-
-function genKey(prefix) {
-  return prefix + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+function mk(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function say(id, text, err) { const e = $(id); e.textContent = text; e.className = 'msg' + (err ? ' err' : ''); }
+function genKey(p) {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(8); crypto.getRandomValues(a);
+  return p + '-' + [...a].map(x => abc[x % abc.length]).join('');
 }
 
-async function createAlbum() {
-  const name = document.getElementById('albumName').value.trim();
-  const person = document.getElementById('personName').value.trim();
-  const status = document.getElementById('authStatus');
-  const keysBox = document.getElementById('createdKeys');
+$('newBtn').onclick = async () => {
+  const name = $('aName').value.trim(), person = $('pName').value.trim();
+  if (!name || !person) return say('authMsg', 'Альбом атауы мен атыңды жаз.', true);
+  const adminKey = genKey('ADM'), userKey = genKey('USR');
+  say('authMsg', 'Альбом жасалуда...');
+  const { data, error } = await sb.rpc('create_album', { p_name: name, p_admin: adminKey, p_user: userKey });
+  if (error) return say('authMsg', 'Қате: ' + error.message, true);
+  say('authMsg', '');
+  const box = $('keys'); box.style.display = 'block'; box.replaceChildren();
+  const p1 = mk('p'); p1.append('Админ кілті (қосу және өшіру): ', mk('code', adminKey));
+  const p2 = mk('p'); p2.append('Қатысушы кілті (тек қосу): ', mk('code', userKey));
+  const go = mk('button', 'Админ ретінде кіру'); go.onclick = () => openAlbum(data, name, 'admin', adminKey, person);
+  box.append(mk('p', 'Альбом дайын. Кілттерді сақта, қайта көрсетілмейді.'), p1, p2, go);
+};
 
-  if (!name || !person) {
-    status.textContent = 'Альбом атауы мен өз атыңды жаз!';
-    return;
-  }
+$('enterBtn').onclick = async () => {
+  const name = $('aName').value.trim(), k = $('aKey').value.trim(), person = $('pName').value.trim();
+  if (!name || !k || !person) return say('authMsg', 'Атауын, кілтін және атыңды жаз.', true);
+  say('authMsg', 'Тексерілуде...');
+  const { data, error } = await sb.rpc('enter_album', { p_name: name, p_key: k });
+  if (error) return say('authMsg', 'Қате: ' + error.message, true);
+  if (!data || !data.length) return say('authMsg', 'Альбом немесе кілт дұрыс емес.', true);
+  say('authMsg', '');
+  openAlbum(data[0].id, data[0].name, data[0].role, k, person);
+};
 
-  const adminKey = genKey('ADM');
-  const participantKey = genKey('USR');
-
-  status.textContent = 'Альбом жасалуда...';
-
-  const { data, error } = await sb
-    .from('albums')
-    .insert([{ name, admin_key: adminKey, participant_key: participantKey }])
-    .select()
-    .single();
-
-  if (error) {
-    status.textContent = 'Қате: ' + error.message;
-    return;
-  }
-
-  status.textContent = '';
-  keysBox.style.display = 'block';
-  keysBox.innerHTML = `
-    <strong>Альбом жасалды! Мына кілттерді сақтап ал:</strong><br><br>
-    🔑 <b>Админ кілті</b> (қосу, жүктеу, өшіру): <code>${adminKey}</code><br>
-    👥 <b>Қатысушы кілті</b> (қосу, жүктеу): <code>${participantKey}</code><br><br>
-    <button onclick="openAlbumDirectly('${data.id}', '${escapeHtml(data.name)}', 'admin', '${escapeHtml(person)}')">Админ ретінде кіру</button>
-  `;
-}
-
-async function enterAlbum() {
-  const name = document.getElementById('albumName').value.trim();
-  const key = document.getElementById('albumKey').value.trim();
-  const person = document.getElementById('personName').value.trim();
-  const status = document.getElementById('authStatus');
-
-  if (!name || !key || !person) {
-    status.textContent = 'Барлық жолақты толтыр: атауы, кілті және атың!';
-    return;
-  }
-
-  status.textContent = 'Тексерілуде...';
-
-  const { data, error } = await sb
-    .from('albums')
-    .select('*')
-    .eq('name', name);
-
-  if (error || !data || data.length === 0) {
-    status.textContent = 'Мұндай альбом табылмады.';
-    return;
-  }
-
-  let matched = null;
-  let role = null;
-
-  for (const a of data) {
-    if (a.admin_key === key) { matched = a; role = 'admin'; break; }
-    if (a.participant_key === key) { matched = a; role = 'participant'; break; }
-  }
-
-  if (!matched) {
-    status.textContent = 'Кілт қате!';
-    return;
-  }
-
-  status.textContent = '';
-  openAlbumDirectly(matched.id, matched.name, role, person);
-}
-
-function openAlbumDirectly(id, name, role, person) {
-  currentAlbum = { id, name };
-  currentRole = role;
-  currentUser = person;
-
-  document.getElementById('authCard').style.display = 'none';
-  document.getElementById('demoCard').style.display = 'none';
-  document.getElementById('albumSection').style.display = 'block';
-  document.getElementById('currentAlbumTitle').textContent = name;
-  document.getElementById('roleBadge').textContent =
-    (role === 'admin' ? '👑 Админ' : '👤 Пайдаланушы') + ' · ' + person;
-
+function openAlbum(id, name, r, k, person) {
+  album = { id, name }; wallNo = 0; role = r; key = k; who = person;
+  $('auth').hidden = true; $('album').hidden = false;
+  $('title').textContent = name;
+  $('who').textContent = (r === 'admin' ? 'Админ' : 'Қатысушы') + ': ' + person;
   loadGallery();
 }
+$('leave').onclick = () => {
+  album = null; key = ''; $('album').hidden = true; $('auth').hidden = false;
+  $('grid').replaceChildren(); $('aKey').value = '';
+};
 
-function leaveAlbum() {
-  currentAlbum = null;
-  currentRole = null;
-  document.getElementById('albumSection').style.display = 'none';
-  document.getElementById('authCard').style.display = 'block';
-  document.getElementById('demoCard').style.display = 'block';
-  document.getElementById('gallery').innerHTML = '';
-}
+const PER = 12, K = [0.85, 1, 1.3, 1.1];
+let items = [], wallNo = 0, cur = null, armed = false;
+function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
 
 async function loadGallery() {
-  const gallery = document.getElementById('gallery');
-  gallery.innerHTML = '<p>Жүктелуде...</p>';
-
-  const { data, error } = await sb
-    .from('photos')
-    .select('*')
-    .eq('album_id', currentAlbum.id)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    gallery.innerHTML = '<p>Қате: ' + error.message + '</p>';
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    gallery.innerHTML = '<p style="color:#927b64">Әзірге сурет немесе видео жоқ. Бірінші болып жүкте!</p>';
-    return;
-  }
-
-  gallery.innerHTML = '';
-  data.forEach(item => {
-    const frame = document.createElement('div');
-    frame.className = 'photo';
-
-    if (item.file_type === 'video') {
-      const vid = document.createElement('video');
-      vid.src = item.file_url;
-      vid.controls = true;
-      frame.appendChild(vid);
-    } else {
-      const img = document.createElement('img');
-      img.src = item.file_url;
-      img.alt = 'Memory';
-      img.onclick = () => openViewer(item.file_url, 'image');
-      frame.appendChild(img);
-    }
-
-    const caption = document.createElement('small');
-    caption.textContent = `♡ ${item.uploader_name}`;
-    frame.appendChild(caption);
-
-    const btnRow = document.createElement('div');
-    btnRow.className = 'btn-row';
-
-    const dl = document.createElement('button');
-    dl.textContent = '↓ Жүктеп алу';
-    dl.onclick = () => window.open(item.file_url, '_blank');
-    btnRow.appendChild(dl);
-
-    if (currentRole === 'admin') {
-      const del = document.createElement('button');
-      del.className = 'danger';
-      del.textContent = '🗑 Өшіру';
-      del.onclick = () => deleteItem(item.id, item.file_path);
-      btnRow.appendChild(del);
-    }
-
-    frame.appendChild(btnRow);
-    gallery.appendChild(frame);
-  });
+  const { data, error } = await sb.from('photos').select('*').eq('album_id', album.id).order('created_at', { ascending: false });
+  if (error) { $('grid').replaceChildren(mk('p', 'Қате: ' + error.message, 'empty')); return; }
+  items = data;
+  wallNo = Math.min(wallNo, Math.max(1, Math.ceil(items.length / PER)) - 1);
+  renderWall();
 }
 
-document.getElementById('files').addEventListener('change', async (e) => {
-  if (!currentAlbum) return;
-  const files = [...e.target.files];
-  const status = document.getElementById('uploadStatus');
-
-  for (const file of files) {
-    const isVideo = file.type.startsWith('video/');
-    const isImage = file.type.startsWith('image/');
-    if (!isVideo && !isImage) continue;
-
-    status.textContent = `Жүктелуде: ${file.name}...`;
-    const path = `${currentAlbum.id}/${Date.now()}_${file.name}`;
-
-    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file);
-    if (upErr) {
-      status.textContent = 'Жүктеу қатесі: ' + upErr.message;
-      continue;
-    }
-
-    const { data: urlData } = sb.storage.from(BUCKET).getPublicUrl(path);
-
-    const { error: dbErr } = await sb.from('photos').insert([{
-      album_id: currentAlbum.id,
-      file_url: urlData.publicUrl,
-      file_path: path,
-      file_type: isVideo ? 'video' : 'image',
-      uploader_name: currentUser
-    }]);
-
-    if (dbErr) {alert (JSON.stringify (dberr));
-      status.textContent = 'Деректер қорына сақтау қатесі: ' + dbErr.message;
-    }
+function renderWall() {
+  const g = $('grid'); g.replaceChildren();
+  const walls = Math.max(1, Math.ceil(items.length / PER));
+  $('wallLabel').textContent = 'Қабырға ' + (wallNo + 1) + ' / ' + walls;
+  $('prev').disabled = wallNo === 0; $('next').disabled = wallNo >= walls - 1;
+  if (!items.length) { g.append(mk('p', 'Қабырға бос. Төмендегі «Файл қосу» арқылы бірінші естелікті іл.', 'empty')); return; }
+  for (const it of items.slice(wallNo * PER, (wallNo + 1) * PER)) {
+    const h = hash(it.id), isVideo = it.file_type === 'video';
+    const fr = mk('button', null, 'fr f' + (h % 4) + (isVideo ? ' vid' : ''));
+    fr.type = 'button'; fr.style.setProperty('--k', K[(h >> 3) % 4]);
+    fr.setAttribute('aria-label', it.uploader_name + ' қосқан ' + (isVideo ? 'видеоны' : 'суретті') + ' ашу');
+    if (isVideo) { const v = document.createElement('video'); v.src = it.file_url + '#t=0.1'; v.preload = 'metadata'; v.muted = true; v.playsInline = true; fr.append(v); }
+    else { const im = document.createElement('img'); im.src = it.file_url; im.alt = ''; im.loading = 'lazy'; fr.append(im); }
+    fr.onclick = () => openItem(it);
+    g.append(fr);
   }
+}
 
-  status.textContent = 'Дайын!';
+function openItem(it) {
+  cur = it;
+  const m = $('lbMedia'); m.replaceChildren();
+  const el = document.createElement(it.file_type === 'video' ? 'video' : 'img');
+  if (it.file_type === 'video') { el.controls = true; el.autoplay = true; el.playsInline = true; } else { el.alt = ''; }
+  el.src = it.file_url; m.append(el);
+  $('lbBy').textContent = '♡ ' + it.uploader_name;
+  $('lbDel').style.display = role === 'admin' ? '' : 'none';
+  $('lbDel').textContent = 'Өшіру'; armed = false;
+  $('lb').style.display = 'flex';
+}
+function closeItem() { $('lb').style.display = 'none'; $('lbMedia').replaceChildren(); cur = null; }
+
+async function download(it, btn) {
+  btn.disabled = true;
+  try {
+    const blob = await (await fetch(it.file_url)).blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (it.file_path || 'memory').split('/').pop().replace(/^\d+_/, '');
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { window.open(it.file_url, '_blank'); }
+  btn.disabled = false;
+}
+
+$('files').addEventListener('change', async e => {
+  if (!album) return;
+  for (const file of [...e.target.files]) {
+    const isVideo = file.type.startsWith('video/'), isImage = file.type.startsWith('image/');
+    if (!isVideo && !isImage) continue;
+    say('upMsg', 'Жүктелуде: ' + file.name + '...');
+    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = album.id + '/' + Date.now() + '_' + safe;
+    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+    if (upErr) { say('upMsg', 'Жүктеу қатесі: ' + upErr.message, true); continue; }
+    const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const { error } = await sb.from('photos').insert([{ album_id: album.id, file_url: url, file_path: path, file_type: isVideo ? 'video' : 'image', uploader_name: who }]);
+    if (error) { say('upMsg', 'Сақтау қатесі: ' + error.message, true); continue; }
+    say('upMsg', 'Дайын.');
+  }
   e.target.value = '';
   loadGallery();
 });
 
-async function deleteItem(id, path) {
-  if (currentRole !== 'admin') return;
-  if (!confirm('Бұл файлды өшіруді растайсың ба?')) return;
-
-  await sb.storage.from(BUCKET).remove([path]);
-  await sb.from('photos').delete().eq('id', id);
-  loadGallery();
-}
-
-function openViewer(url, type) {
-  const img = document.getElementById('largeImage');
-  const vid = document.getElementById('largeVideo');
-  if (type === 'video') {
-    img.style.display = 'none';
-    vid.src = url;
-    vid.style.display = 'block';
-  } else {
-    vid.style.display = 'none';
-    img.src = url;
-    img.style.display = 'block';
-  }
-  document.getElementById('viewer').style.display = 'flex';
-}
-
-function closeViewer() {
-  document.getElementById('viewer').style.display = 'none';
-  document.getElementById('largeVideo').pause();
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/'/g, "\\'");
-}
+$('prev').onclick = () => { wallNo--; renderWall(); };
+$('next').onclick = () => { wallNo++; renderWall(); };
+$('lbClose').onclick = closeItem;
+$('lb').onclick = e => { if (e.target === $('lb')) closeItem(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeItem(); });
+$('lbDl').onclick = () => { if (cur) download(cur, $('lbDl')); };
+$('lbDel').onclick = async () => {
+  if (!cur) return;
+  const b = $('lbDel');
+  if (!armed) { armed = true; b.textContent = 'Растау'; setTimeout(() => { armed = false; b.textContent = 'Өшіру'; }, 3000); return; }
+  armed = false; b.disabled = true;
+  const { data: path, error } = await sb.rpc('delete_photo', { p_photo: cur.id, p_key: key });
+  b.disabled = false;
+  if (error) { say('upMsg', 'Өшіру қатесі: ' + error.message, true); closeItem(); return; }
+  if (path) await sb.storage.from(BUCKET).remove([path]);
+  closeItem(); loadGallery();
+};
 </script>
 </body>
 </html>
