@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MEMORY — Our moments</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{
@@ -19,7 +19,7 @@ main{max-width:760px;margin:auto;padding:15px}
  background:#fffaf1;padding:22px;margin:18px 0;
  border-radius:7px;box-shadow:0 5px 18px #67472a18;
 }
-h2{font-size:23px;font-weight:normal}
+h2{font-size:23px;font-weight:normal;margin-top:0}
 input{
  width:100%;padding:14px;border:1px solid #c9b69c;
  background:#fffdf8;border-radius:5px;font-size:16px;
@@ -30,27 +30,47 @@ button{
  padding:13px 18px;font-size:15px;cursor:pointer;
 }
 button.secondary{background:#b69a7c}
-.actions{display:flex;gap:9px;flex-wrap:wrap}
+button.danger{background:#a3483b;margin-top:8px}
+button:disabled{opacity:0.6;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 .actions button{flex:1}
 .upload{
  display:block;text-align:center;padding:22px;
  border:2px dashed #c5ad90;border-radius:7px;
  cursor:pointer;margin:15px 0;color:#76563d;
 }
+.upload input{display:none}
+#albumHeader{
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:10px;border-bottom:1px solid #e5d8c5;
+ padding-bottom:12px;margin-bottom:15px;
+}
+.badge{
+ font-size:13px;background:#e8dcc8;padding:4px 10px;
+ border-radius:12px;color:#5a4332;
+}
+.keys-box{
+ background:#f6efe2;padding:14px;border-radius:6px;
+ margin-top:12px;border:1px solid #dfd0b8;font-size:14px;
+}
 #gallery{display:flex;flex-direction:column;align-items:center}
 .photo{
- background:white;padding:12px 12px 35px;
- width:min(100%,370px);margin:18px auto;
+ background:white;padding:12px 12px 24px;
+ width:min(100%,390px);margin:18px auto;
  box-shadow:0 5px 15px #0002;
+ text-align:center;
 }
-.photo img{width:100%;display:block;cursor:pointer}
-.photo small{display:block;text-align:center;margin-top:12px;color:#927b64}
+.photo img, .photo video{width:100%;display:block;cursor:pointer;border-radius:2px}
+.photo small{display:block;margin-top:10px;color:#927b64;font-size:14px}
+.photo .btn-row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.photo .btn-row button{padding:8px 14px;font-size:13px;margin:0}
 #viewer{
  display:none;position:fixed;inset:0;background:#17120eeF;
  z-index:10;align-items:center;justify-content:center;padding:15px;
 }
-#viewer img{max-width:100%;max-height:82vh;object-fit:contain}
+#viewer img, #viewer video{max-width:100%;max-height:82vh;object-fit:contain}
 #viewer button{position:absolute;top:15px;right:15px}
+.status{margin-top:10px;font-size:14px;color:#79583e;text-align:center}
 footer{text-align:center;padding:30px;color:#927c66}
 </style>
 </head>
@@ -61,97 +81,312 @@ footer{text-align:center;padding:30px;color:#927c66}
 </header>
 
 <main>
-<section class="card">
- <h2>Welcome to MEMORY</h2>
- <p>Барлық әдемі естеліктеріңді бір жерде сақта.</p>
- <input id="albumName" placeholder="Альбом атауы">
- <input id="albumKey" placeholder="Альбом кілті">
- <input id="personName" placeholder="Сенің атың">
- <div class="actions">
-  <button onclick="alert('Альбом жүйесін келесі кезеңде қосамыз')">Альбомға кіру</button>
-  <button class="secondary" onclick="alert('Альбом жасау жүйесін келесі кезеңде қосамыз')">+ Жаңа альбом</button>
- </div>
-</section>
+  <section class="card" id="authCard">
+    <h2>Welcome to MEMORY</h2>
+    <p>Барлық әдемі естеліктеріңді бір жерде сақта.</p>
+    <input id="albumName" placeholder="Альбом атауы">
+    <input id="albumKey" placeholder="Альбом кілті (кіру үшін)">
+    <input id="personName" placeholder="Сенің атың">
+    <div class="actions">
+      <button onclick="enterAlbum()">Альбомға кіру</button>
+      <button class="secondary" onclick="createAlbum()">+ Жаңа альбом</button>
+    </div>
+    <div id="authStatus" class="status"></div>
+    <div id="createdKeys" class="keys-box" style="display:none"></div>
+  </section>
 
-<section class="card">
+  <section class="card" id="albumSection" style="display:none">
+    <div id="albumHeader">
+      <div>
+        <h2 id="currentAlbumTitle" style="margin:0"></h2>
+        <span id="roleBadge" class="badge"></span>
+      </div>
+      <button class="secondary" onclick="leaveAlbum()" style="padding:8px 14px;font-size:13px">Шығу</button>
+    </div>
 
-<h2>Our memories ♡</h2>
+    <label class="upload">
+      📷 Сурет немесе видео жүктеу үшін бас
+      <input type="file" id="files" multiple accept="image/*,video/*">
+    </label>
+    <div id="uploadStatus" class="status"></div>
 
-<p>Some beautiful moments to remember...</p>
+    <div id="gallery"></div>
+  </section>
 
-<div id="gallery">
-  <div class="photo">
-    <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700"
-         alt="Beautiful sunset">
-    <small>Beautiful moments ♡</small>
-  </div>
-
-  <div class="photo">
-    <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700"
-         alt="Beautiful nature">
-    <small>Memories forever ♡</small>
-  </div>
-
-  <div class="photo">
-    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700"
-         alt="Nature">
-    <small>Special moments ♡</small>
-  </div>
-</div>
-</section>
-
+  <section class="card" id="demoCard">
+    <h2>Our memories ♡</h2>
+    <p>Some beautiful moments to remember...</p>
+    <div id="demoGallery">
+      <div class="photo">
+        <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700" alt="Beautiful sunset" onclick="openViewer(this.src,'image')">
+        <small>Beautiful moments ♡</small>
+      </div>
+      <div class="photo">
+        <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700" alt="Beautiful nature" onclick="openViewer(this.src,'image')">
+        <small>Memories forever ♡</small>
+      </div>
+    </div>
+  </section>
 </main>
 
 <div id="viewer" onclick="closeViewer()">
   <button>X Жабу</button>
-  <img id="largeImage" alt="Үлкейтілген сурет">
+  <img id="largeImage" style="display:none" alt="Үлкейтілген сурет">
+  <video id="largeVideo" controls style="display:none" onclick="event.stopPropagation()"></video>
 </div>
 
 <footer>MEMORY © 2026 · Made for memories</footer>
 
 <script>
-const files=document.getElementById('files');
-const gallery=document.getElementById('gallery');
+const SUPABASE_URL = 'https://vmwakryzrwrgfnubxxlg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5--KipBWE2bJzlG-ef9mwA_l9-7acrU';
+const BUCKET = 'memory-photos';
 
-files.addEventListener('change',()=>{
- [...files.files].forEach(file=>{
-  if(!file.type.startsWith('image/'))return;
-  const url=URL.createObjectURL(file);
-  const frame=document.createElement('div');
-  frame.className='photo';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const img=document.createElement('img');
-  img.src=url;
-  img.alt='Memory photo';
-  img.onclick=()=>openViewer(url);
+let currentAlbum = null;
+let currentRole = null;
+let currentUser = '';
 
-  const caption=document.createElement('small');
-  caption.textContent='♡ A beautiful memory';
+function genKey(prefix) {
+  return prefix + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+}
 
-  const download=document.createElement('button');
-  download.textContent='↓ Жүктеп алу';
-  download.style.marginTop='12px';
-  download.onclick=()=>{
-   const a=document.createElement('a');
-   a.href=url;
-   a.download=file.name;
-   a.click();
-  };
+async function createAlbum() {
+  const name = document.getElementById('albumName').value.trim();
+  const person = document.getElementById('personName').value.trim();
+  const status = document.getElementById('authStatus');
+  const keysBox = document.getElementById('createdKeys');
 
-  frame.append(img,caption,download);
-  gallery.prepend(frame);
- });
+  if (!name || !person) {
+    status.textContent = 'Альбом атауы мен өз атыңды жаз!';
+    return;
+  }
+
+  const adminKey = genKey('ADM');
+  const participantKey = genKey('USR');
+
+  status.textContent = 'Альбом жасалуда...';
+
+  const { data, error } = await sb
+    .from('albums')
+    .insert([{ name, admin_key: adminKey, participant_key: participantKey }])
+    .select()
+    .single();
+
+  if (error) {
+    status.textContent = 'Қате: ' + error.message;
+    return;
+  }
+
+  status.textContent = '';
+  keysBox.style.display = 'block';
+  keysBox.innerHTML = `
+    <strong>Альбом жасалды! Мына кілттерді сақтап ал:</strong><br><br>
+    🔑 <b>Админ кілті</b> (қосу, жүктеу, өшіру): <code>${adminKey}</code><br>
+    👥 <b>Қатысушы кілті</b> (қосу, жүктеу): <code>${participantKey}</code><br><br>
+    <button onclick="openAlbumDirectly('${data.id}', '${escapeHtml(data.name)}', 'admin', '${escapeHtml(person)}')">Админ ретінде кіру</button>
+  `;
+}
+
+async function enterAlbum() {
+  const name = document.getElementById('albumName').value.trim();
+  const key = document.getElementById('albumKey').value.trim();
+  const person = document.getElementById('personName').value.trim();
+  const status = document.getElementById('authStatus');
+
+  if (!name || !key || !person) {
+    status.textContent = 'Барлық жолақты толтыр: атауы, кілті және атың!';
+    return;
+  }
+
+  status.textContent = 'Тексерілуде...';
+
+  const { data, error } = await sb
+    .from('albums')
+    .select('*')
+    .eq('name', name);
+
+  if (error || !data || data.length === 0) {
+    status.textContent = 'Мұндай альбом табылмады.';
+    return;
+  }
+
+  let matched = null;
+  let role = null;
+
+  for (const a of data) {
+    if (a.admin_key === key) { matched = a; role = 'admin'; break; }
+    if (a.participant_key === key) { matched = a; role = 'participant'; break; }
+  }
+
+  if (!matched) {
+    status.textContent = 'Кілт қате!';
+    return;
+  }
+
+  status.textContent = '';
+  openAlbumDirectly(matched.id, matched.name, role, person);
+}
+
+function openAlbumDirectly(id, name, role, person) {
+  currentAlbum = { id, name };
+  currentRole = role;
+  currentUser = person;
+
+  document.getElementById('authCard').style.display = 'none';
+  document.getElementById('demoCard').style.display = 'none';
+  document.getElementById('albumSection').style.display = 'block';
+  document.getElementById('currentAlbumTitle').textContent = name;
+  document.getElementById('roleBadge').textContent =
+    (role === 'admin' ? '👑 Админ' : '👤 Пайдаланушы') + ' · ' + person;
+
+  loadGallery();
+}
+
+function leaveAlbum() {
+  currentAlbum = null;
+  currentRole = null;
+  document.getElementById('albumSection').style.display = 'none';
+  document.getElementById('authCard').style.display = 'block';
+  document.getElementById('demoCard').style.display = 'block';
+  document.getElementById('gallery').innerHTML = '';
+}
+
+async function loadGallery() {
+  const gallery = document.getElementById('gallery');
+  gallery.innerHTML = '<p>Жүктелуде...</p>';
+
+  const { data, error } = await sb
+    .from('photos')
+    .select('*')
+    .eq('album_id', currentAlbum.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    gallery.innerHTML = '<p>Қате: ' + error.message + '</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    gallery.innerHTML = '<p style="color:#927b64">Әзірге сурет немесе видео жоқ. Бірінші болып жүкте!</p>';
+    return;
+  }
+
+  gallery.innerHTML = '';
+  data.forEach(item => {
+    const frame = document.createElement('div');
+    frame.className = 'photo';
+
+    if (item.file_type === 'video') {
+      const vid = document.createElement('video');
+      vid.src = item.file_url;
+      vid.controls = true;
+      frame.appendChild(vid);
+    } else {
+      const img = document.createElement('img');
+      img.src = item.file_url;
+      img.alt = 'Memory';
+      img.onclick = () => openViewer(item.file_url, 'image');
+      frame.appendChild(img);
+    }
+
+    const caption = document.createElement('small');
+    caption.textContent = `♡ ${item.uploader_name}`;
+    frame.appendChild(caption);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'btn-row';
+
+    const dl = document.createElement('button');
+    dl.textContent = '↓ Жүктеп алу';
+    dl.onclick = () => window.open(item.file_url, '_blank');
+    btnRow.appendChild(dl);
+
+    if (currentRole === 'admin') {
+      const del = document.createElement('button');
+      del.className = 'danger';
+      del.textContent = '🗑 Өшіру';
+      del.onclick = () => deleteItem(item.id, item.file_path);
+      btnRow.appendChild(del);
+    }
+
+    frame.appendChild(btnRow);
+    gallery.appendChild(frame);
+  });
+}
+
+document.getElementById('files').addEventListener('change', async (e) => {
+  if (!currentAlbum) return;
+  const files = [...e.target.files];
+  const status = document.getElementById('uploadStatus');
+
+  for (const file of files) {
+    const isVideo = file.type.startsWith('video/');
+    const isImage = file.type.startsWith('image/');
+    if (!isVideo && !isImage) continue;
+
+    status.textContent = `Жүктелуде: ${file.name}...`;
+    const path = `${currentAlbum.id}/${Date.now()}_${file.name}`;
+
+    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file);
+    if (upErr) {
+      status.textContent = 'Жүктеу қатесі: ' + upErr.message;
+      continue;
+    }
+
+    const { data: urlData } = sb.storage.from(BUCKET).getPublicUrl(path);
+
+    const { error: dbErr } = await sb.from('photos').insert([{
+      album_id: currentAlbum.id,
+      file_url: urlData.publicUrl,
+      file_path: path,
+      file_type: isVideo ? 'video' : 'image',
+      uploader_name: currentUser
+    }]);
+
+    if (dbErr) {
+      status.textContent = 'Деректер қорына сақтау қатесі: ' + dbErr.message;
+    }
+  }
+
+  status.textContent = 'Дайын!';
+  e.target.value = '';
+  loadGallery();
 });
 
-function openViewer(url){
- document.getElementById('largeImage').src=url;
- document.getElementById('viewer').style.display='flex';
+async function deleteItem(id, path) {
+  if (currentRole !== 'admin') return;
+  if (!confirm('Бұл файлды өшіруді растайсың ба?')) return;
+
+  await sb.storage.from(BUCKET).remove([path]);
+  await sb.from('photos').delete().eq('id', id);
+  loadGallery();
 }
-function closeViewer(){
- document.getElementById('viewer').style.display='none';
+
+function openViewer(url, type) {
+  const img = document.getElementById('largeImage');
+  const vid = document.getElementById('largeVideo');
+  if (type === 'video') {
+    img.style.display = 'none';
+    vid.src = url;
+    vid.style.display = 'block';
+  } else {
+    vid.style.display = 'none';
+    img.src = url;
+    img.style.display = 'block';
+  }
+  document.getElementById('viewer').style.display = 'flex';
+}
+
+function closeViewer() {
+  document.getElementById('viewer').style.display = 'none';
+  document.getElementById('largeVideo').pause();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/'/g, "\\'");
 }
 </script>
 </body>
 </html>
-const SUPABASE_URL = 'https://vmwakryzrwrgfnubxxlg.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_5--KipBWE2bJzlG-ef9mwA_l9-7acrU';
