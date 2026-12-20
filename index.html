@@ -3,74 +3,136 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEMORY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEMORY — Our moments</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#f4ead9;
- color:#493526;
+ margin:0;background:#f2e7d5;color:#4c392b;
  font-family:Georgia,serif;
 }
-header{
- text-align:center;
- padding:55px 15px 30px;
+header{text-align:center;padding:45px 15px 20px}
+.logo{font-size:45px;letter-spacing:8px;margin:0}
+.subtitle{color:#967d65;font-style:italic}
+main{max-width:760px;margin:auto;padding:15px}
+.card{
+ background:#fffaf1;padding:22px;margin:18px 0;
+ border-radius:7px;box-shadow:0 5px 18px #67472a18;
 }
-h1{font-size:48px;letter-spacing:7px;margin:0}
-header p{font-size:15px;color:#8b7058}
-main{max-width:700px;margin:auto;padding:20px}
-.panel{
- background:#fffaf0;
- padding:25px;
- border-radius:8px;
- box-shadow:0 5px 20px #8b705822;
- margin-bottom:25px;
-}
-input,button{
- width:100%;
- padding:14px;
+h2{font-size:23px;font-weight:normal}
+input{
+ width:100%;padding:14px;border:1px solid #c9b69c;
+ background:#fffdf8;border-radius:5px;font-size:16px;
  margin:7px 0;
- border:1px solid #c9b49a;
- border-radius:5px;
- font-size:16px;
 }
 button{
- background:#76543b;
- color:white;
- cursor:pointer;
+ background:#79583e;color:white;border:0;border-radius:5px;
+ padding:13px 18px;font-size:15px;cursor:pointer;
 }
+button.secondary{background:#b69a7c}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.actions button{flex:1}
+.upload{
+ display:block;text-align:center;padding:22px;
+ border:2px dashed #c5ad90;border-radius:7px;
+ cursor:pointer;margin:15px 0;color:#76563d;
+}
+#gallery{display:flex;flex-direction:column;align-items:center}
 .photo{
- background:white;
- padding:12px 12px 35px;
- margin:20px auto;
- max-width:350px;
- box-shadow:0 4px 12px #0002;
+ background:white;padding:12px 12px 35px;
+ width:min(100%,370px);margin:18px auto;
+ box-shadow:0 5px 15px #0002;
 }
-.photo img{width:100%;display:block}
+.photo img{width:100%;display:block;cursor:pointer}
+.photo small{display:block;text-align:center;margin-top:12px;color:#927b64}
+#viewer{
+ display:none;position:fixed;inset:0;background:#17120eeF;
+ z-index:10;align-items:center;justify-content:center;padding:15px;
+}
+#viewer img{max-width:100%;max-height:82vh;object-fit:contain}
+#viewer button{position:absolute;top:15px;right:15px}
 footer{text-align:center;padding:30px;color:#927c66}
 </style>
 </head>
 <body>
 <header>
-<h1>MEMORY</h1>
-<p>Keep your beautiful moments forever</p>
+ <h1 class="logo">MEMORY</h1>
+ <p class="subtitle">Keep your beautiful moments forever</p>
 </header>
+
 <main>
-<section class="panel">
-<h2>Қош келдің!</h2>
-<p>Естеліктеріңді бір жерде сақта.</p>
-<input id="albumKey" placeholder="Альбом кілтін енгіз">
-<button onclick="alert('Альбом жүйесін келесі қадамда қосамыз')">
-Альбомға кіру
-</button>
+<section class="card">
+ <h2>Welcome to MEMORY</h2>
+ <p>Барлық әдемі естеліктеріңді бір жерде сақта.</p>
+ <input id="albumName" placeholder="Альбом атауы">
+ <input id="albumKey" placeholder="Альбом кілті">
+ <input id="personName" placeholder="Сенің атың">
+ <div class="actions">
+  <button onclick="alert('Альбом жүйесін келесі кезеңде қосамыз')">Альбомға кіру</button>
+  <button class="secondary" onclick="alert('Альбом жасау жүйесін келесі кезеңде қосамыз')">+ Жаңа альбом</button>
+ </div>
 </section>
-<section class="panel">
-<h2>Біздің естеліктер</h2>
-<p>Суреттерің осында төмен қарай орналасады.</p>
-<div id="gallery"></div>
+
+<section class="card">
+ <h2>Our memories ♡</h2>
+ <p>Суреттеріңді осында қос.</p>
+ <label class="upload" for="files">
+  <span style="font-size:30px">＋</span><br>
+  Суреттерді таңдау
+ </label>
+ <input id="files" type="file" accept="image/*" multiple hidden>
+ <div id="gallery"></div>
 </section>
 </main>
-<footer>MEMORY © 2026</footer>
+
+<div id="viewer" onclick="closeViewer()">
+ <button>✕ Жабу</button>
+ <img id="largeImage" alt="Үлкейтілген сурет">
+</div>
+
+<footer>MEMORY © 2026 · Made for memories</footer>
+
+<script>
+const files=document.getElementById('files');
+const gallery=document.getElementById('gallery');
+
+files.addEventListener('change',()=>{
+ [...files.files].forEach(file=>{
+  if(!file.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(file);
+  const frame=document.createElement('div');
+  frame.className='photo';
+
+  const img=document.createElement('img');
+  img.src=url;
+  img.alt='Memory photo';
+  img.onclick=()=>openViewer(url);
+
+  const caption=document.createElement('small');
+  caption.textContent='♡ A beautiful memory';
+
+  const download=document.createElement('button');
+  download.textContent='↓ Жүктеп алу';
+  download.style.marginTop='12px';
+  download.onclick=()=>{
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=file.name;
+   a.click();
+  };
+
+  frame.append(img,caption,download);
+  gallery.prepend(frame);
+ });
+});
+
+function openViewer(url){
+ document.getElementById('largeImage').src=url;
+ document.getElementById('viewer').style.display='flex';
+}
+function closeViewer(){
+ document.getElementById('viewer').style.display='none';
+}
+</script>
 </body>
 </html>
