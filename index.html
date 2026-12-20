@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEMORY</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f4ead9;
+ color:#493526;
+ font-family:Georgia,serif;
+}
+header{
+ text-align:center;
+ padding:55px 15px 30px;
+}
+h1{font-size:48px;letter-spacing:7px;margin:0}
+header p{font-size:15px;color:#8b7058}
+main{max-width:700px;margin:auto;padding:20px}
+.panel{
+ background:#fffaf0;
+ padding:25px;
+ border-radius:8px;
+ box-shadow:0 5px 20px #8b705822;
+ margin-bottom:25px;
+}
+input,button{
+ width:100%;
+ padding:14px;
+ margin:7px 0;
+ border:1px solid #c9b49a;
+ border-radius:5px;
+ font-size:16px;
+}
+button{
+ background:#76543b;
+ color:white;
+ cursor:pointer;
+}
+.photo{
+ background:white;
+ padding:12px 12px 35px;
+ margin:20px auto;
+ max-width:350px;
+ box-shadow:0 4px 12px #0002;
+}
+.photo img{width:100%;display:block}
+footer{text-align:center;padding:30px;color:#927c66}
+</style>
+</head>
+<body>
+<header>
+<h1>MEMORY</h1>
+<p>Keep your beautiful moments forever</p>
+</header>
+<main>
+<section class="panel">
+<h2>Қош келдің!</h2>
+<p>Естеліктеріңді бір жерде сақта.</p>
+<input id="albumKey" placeholder="Альбом кілтін енгіз">
+<button onclick="alert('Альбом жүйесін келесі қадамда қосамыз')">
+Альбомға кіру
+</button>
+</section>
+<section class="panel">
+<h2>Біздің естеліктер</h2>
+<p>Суреттерің осында төмен қарай орналасады.</p>
+<div id="gallery"></div>
+</section>
+</main>
+<footer>MEMORY © 2026</footer>
+</body>
+</html>
