@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MEMORY: ортақ фото және видео альбомдар</title>
 <meta name="description" content="MEMORY: достарыңмен және отбасыңмен ортақ альбом жасап, фото мен видеоны бірге жинаңдар.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#79583e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -271,7 +275,7 @@ $('lbDel').onclick = async () => {
   if (path) await sb.storage.from(BUCKET).remove([path]);
   closeItem(); loadGallery();
 };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
- 
