@@ -225,16 +225,14 @@ function openItem(it) {
 }
 function closeItem() { $('lb').style.display = 'none'; $('lbMedia').replaceChildren(); cur = null; }
 
-async function download(it, btn) {
-  btn.disabled = true;
-  try {
-    const blob = await (await fetch(it.file_url)).blob();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (it.file_path || 'memory').split('/').pop().replace(/^\d+_/, '');
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  } catch (e) { window.open(it.file_url, '_blank'); }
-  btn.disabled = false;
+function download(it, btn) {
+  const name = (it.file_path || 'memory').split('/').pop().replace(/^\d+_/, '');
+  const url = it.file_path
+    ? sb.storage.from(BUCKET).getPublicUrl(it.file_path, { download: name }).data.publicUrl
+    : it.file_url + (it.file_url.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(name);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 $('files').addEventListener('change', async e => {
@@ -276,3 +274,4 @@ $('lbDel').onclick = async () => {
 </script>
 </body>
 </html>
+ 
