@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEMORY: ортақ фото және видео альбомдар</title>
+<meta name="description" content="MEMORY: достарыңмен және отбасыңмен ортақ альбом жасап, фото мен видеоны бірге жинаңдар.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f6efe3">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=PT+Sans:wght@400;700&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f6efe3;--soft:#fbf6ec;--surface:#fffaf0;--ink:#3d2417;--ink2:#6f5543;--brown:#5d2f1a;--deep:#47220f;--terra:#b85c38;--line:#e2d3ba;--note:#f3e2c2;--serif:"Playfair Display","PT Serif",Georgia,serif;--hand:Caveat,"PT Serif",cursive;--sans:Jost,"PT Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);background-image:radial-gradient(60% 40% at 85% 0%,#b85c3814,#0000 60%),radial-gradient(50% 35% at 0% 30%,#5d2f1a0f,#0000 60%)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:40;background:#f6efe3eb;backdrop-filter:blur(8px);border-bottom:1px solid #e2d3bacc;padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.mark{width:40px;height:40px;border-radius:50%;border:1px solid #5d2f1a80;background:var(--soft);display:grid;place-items:center}
+.brand b{font:700 17px var(--serif);letter-spacing:.14em}
+nav.main{display:flex;gap:24px;margin:0 auto}
+nav.main a{color:var(--ink2);text-decoration:none;font-size:15px;padding-bottom:4px;border-bottom:2px solid transparent}
+nav.main a:hover{color:var(--ink);border-color:var(--terra)}
+@media(max-width:640px){.bar{justify-content:space-between}nav.main{order:3;width:100%;justify-content:center;gap:18px;margin:0}}
+.pillbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--brown);border-radius:999px;background:var(--brown);color:#fdf6e9;padding:12px 24px;font-weight:500;text-decoration:none;box-shadow:0 4px 6px -1px #0001,0 2px 4px -2px #0001}
+.pillbtn:hover{background:var(--deep)}
+.pillbtn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+.pillbtn.ghost:hover{border-color:var(--terra);color:var(--terra)}
+.hero{display:grid;gap:40px;align-items:center;padding:40px 0 48px}
+@media(min-width:1024px){.hero{grid-template-columns:1fr 1.12fr;gap:24px;padding:56px 0 56px}}
+.hero h1{font:600 clamp(2.3rem,7vw,4.2rem)/1.1 var(--serif)}
+.hero h1 em{display:block;color:var(--terra);font-style:italic}
+.lead{margin-top:20px;max-width:430px;color:var(--ink2);font-size:18px}
+.cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.textlink{color:var(--ink);text-decoration:none;font-weight:500;border-bottom:2px solid #3d2417b3;padding-bottom:2px}
+.textlink:hover{color:var(--terra);border-color:var(--terra)}
+.collage{position:relative;width:100%;max-width:620px;height:380px;margin:0 auto}
+@media(min-width:640px){.collage{height:460px}}
+.collage .back{position:absolute;right:14%;top:0;width:56%;height:68%;background:#6b3a22;border-radius:6px;transform:rotate(5deg);box-shadow:0 24px 44px #3d243559}
+.pf{position:absolute;margin:0;background:#fff8ea;border:1px solid #e8dcc4;box-shadow:0 18px 38px #3d243547,0 3px 8px #3d24172e;padding:10px 10px 34px}
+.pf svg{display:block;width:100%;height:auto}
+.pf.a{left:17%;top:4%;width:58%;transform:rotate(2deg);z-index:2}
+.pf.b{right:0;top:22%;width:43%;transform:rotate(6deg);z-index:3;padding:8px 8px 30px}
+.pf.c{left:0;bottom:7%;width:35%;transform:rotate(-7deg);z-index:4;padding:8px 8px 28px}
+.note{position:absolute;right:7%;bottom:1%;z-index:5;transform:rotate(-4deg);background:var(--note);padding:10px 24px;box-shadow:0 10px 24px #3d24174d;font:700 28px/1.05 var(--hand);color:var(--brown)}
+.sec-title{display:flex;align-items:center;gap:20px}
+.sec-title::before,.sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-title h2{font:600 clamp(1.5rem,4vw,2.1rem)/1.2 var(--serif);text-align:center}
+.card{background:var(--surface);border-radius:24px;box-shadow:0 0 0 1px #e2d3baaa,0 6px 18px #3d24171a;padding:28px}
+#auth{margin:0 auto 56px;max-width:560px}
+#auth h2{font:600 28px/1.25 var(--serif)}
+.sub2{color:var(--ink2);margin:8px 0 6px}
+label{display:block;font-size:14px;color:var(--ink2);margin-top:14px}
+input[type=text]{width:100%;margin-top:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.row .pillbtn{flex:1}
+.msg{min-height:1.5em;margin-top:10px;color:var(--ink2);font-size:15px;text-align:center}
+.msg.err{color:#a3483b}
+.keys{display:none;margin-top:16px;background:var(--note);border-radius:16px;padding:16px;font-size:15px}
+.keys code{font:700 17px ui-monospace,monospace;background:var(--surface);padding:2px 8px;border-radius:6px;user-select:all}
+.keys p{margin:6px 0}
+.keys button{margin-top:8px;width:100%;background:var(--brown);color:#fdf6e9;border:0;border-radius:999px;padding:12px 22px}
+.how{padding:0 0 64px}
+.steps{display:grid;gap:20px;margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.step{background:var(--surface);border-radius:20px;padding:22px;box-shadow:0 0 0 1px #e2d3bab3,0 6px 18px #3d24171a}
+.step i{font:700 44px/1 var(--hand);color:var(--terra);font-style:normal}
+.step h3{font:600 19px/1.3 var(--serif);margin:8px 0 6px}
+.step p{color:var(--ink2);font-size:15px}
+#album{padding:30px 0 56px}
+.ahead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ahead h2{font:600 clamp(1.8rem,5vw,2.6rem)/1.15 var(--serif);overflow-wrap:anywhere}
+.who{font:600 26px/1.1 var(--hand);color:var(--terra)}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 18px;margin-top:26px}
+.fr{appearance:none;display:block;width:100%;padding:8px 8px 26px;background:#fff8ea;border:1px solid #e8dcc4;box-shadow:0 10px 22px #3d24172e,0 2px 5px #3d241714;position:relative;transition:transform .3s}
+.fr:hover{transform:translateY(-4px) rotate(0)}
+.fr img,.fr video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;pointer-events:none}
+.f0{transform:rotate(-1.2deg)}.f1{transform:rotate(1deg)}.f2{transform:rotate(-.4deg)}.f3{transform:rotate(1.6deg)}
+.vid::after{content:"▶";position:absolute;left:8px;right:8px;top:8px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;text-shadow:0 2px 8px #000a;pointer-events:none}
+.empty{grid-column:1/-1;text-align:center;color:var(--ink2);padding:40px 10px;font-family:var(--serif)}
+.hint{text-align:center;font:600 24px var(--hand);color:var(--brown);margin-top:30px}
+.dock{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.pill{position:relative;display:flex;align-items:center;gap:12px;background:var(--brown);color:#fdf6e9;border-radius:999px;padding:12px 24px;font-weight:500;box-shadow:0 8px 20px #3d241766;cursor:pointer}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill:focus-within{outline:3px solid var(--terra);outline-offset:2px}
+.pager{padding:6px 10px;cursor:default;background:var(--deep)}
+.pager button{width:34px;height:34px;border-radius:50%;border:1px solid #fdf6e980;background:transparent;color:inherit;font-size:18px;line-height:1;padding:0}
+.pager button:disabled{opacity:.3}
+#lb{position:fixed;inset:0;background:#2a170cd9;display:none;align-items:center;justify-content:center;padding:16px;z-index:60;overflow:auto}
+.lbbox{background:#fff8ea;border:1px solid #e8dcc4;box-shadow:0 18px 38px #0006;padding:12px 12px 14px;max-width:min(900px,100%);transform:rotate(-.5deg)}
+#lbMedia img,#lbMedia video{display:block;max-width:100%;max-height:68vh;margin:0 auto}
+.lbbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px}
+#lbBy{font:600 26px/1.1 var(--hand);color:var(--brown)}
+.lbbar .row{margin:0;gap:8px}
+.lbbar button{border:0;border-radius:999px;padding:9px 16px;background:var(--bg);color:var(--brown);box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+.lbbar button:hover{background:var(--brown);color:#fdf6e9}
+.lbbar .del{color:#a3483b}
+footer.foot{border-top:1px solid var(--line);padding-top:26px;padding-bottom:26px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;color:var(--ink2);font-size:14px}
+footer b{font:700 15px var(--serif);letter-spacing:.12em;color:var(--ink)}
+footer .hand{font:600 26px var(--hand);color:var(--brown)}
+@media (prefers-reduced-motion:no-preference){.fr{animation:pop .35s both}#lb{animation:fade .2s}@keyframes pop{from{opacity:0;transform:scale(.94)}}@keyframes fade{from{opacity:0}}}
+</style>
+</head>
+<body id="top">
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5d2f1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-4-4-8 7"/></svg></span><b>MEMORY</b></a>
+  <nav class="main" aria-label="Негізгі"><a href="#top">Басты бет</a><a href="#how">Қалай жұмыс істейді</a><a href="#auth">Альбом</a></nav>
+  <a class="pillbtn" href="#auth">Кіру</a>
+</div></header>
+
+<main class="wrap">
+<div id="landing">
+  <section class="hero">
+    <div>
+      <h1>Әр сәт —<em>біздің тарихымыздың бір бөлігі</em></h1>
+      <p class="lead">Достарыңмен, сыныптастарыңмен және отбасыңмен ортақ альбом ашып, фото мен видеоны бір жерге жинаңдар.</p>
+      <div class="cta"><a class="pillbtn" href="#auth">Альбомға кіру →</a><a class="textlink" href="#auth">Жаңа альбом жасау</a></div>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <div class="back"></div>
+      <figure class="pf a"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b98c"/><stop offset="1" stop-color="#fcebd2"/></linearGradient></defs><rect width="400" height="300" fill="url(#sa)"/><circle cx="270" cy="105" r="42" fill="#f59a4f"/><ellipse cx="90" cy="330" rx="260" ry="150" fill="#b0794d"/><ellipse cx="330" cy="350" rx="260" ry="140" fill="#7d5238"/></svg></figure>
+      <figure class="pf b"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e7c9a0"/><circle cx="200" cy="150" r="110" fill="#f3e2c2"/><path d="M200 215C120 160 130 100 175 100C190 100 198 108 200 116C202 108 210 100 225 100C270 100 280 160 200 215Z" fill="#b85c38"/></svg></figure>
+      <figure class="pf c"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#d9e3e8"/><path d="M0 190L90 90L150 160L230 70L320 170L400 120V300H0Z" fill="#a9b8bf"/><rect y="200" width="400" height="100" fill="#9aa66b"/><path d="M150 232a45 40 0 0 1 90 0Z" fill="#f6efe3"/><rect x="150" y="230" width="90" height="34" fill="#f6efe3"/><rect x="185" y="238" width="20" height="26" fill="#6b3a22"/></svg></figure>
+      <div class="note">Естеліктер<br>мәңгі ♡</div>
+    </div>
+  </section>
+
+  <section id="auth" class="card">
+    <h2>MEMORY-ге қош келдің</h2>
+    <p class="sub2">Барлық әдемі естеліктеріңді бір жерде сақта.</p>
+    <label for="aName">Альбом атауы</label><input type="text" id="aName" autocomplete="off">
+    <label for="aKey">Кілт (альбомға кіру үшін)</label><input type="text" id="aKey" autocomplete="off">
+    <label for="pName">Сенің атың</label><input type="text" id="pName" autocomplete="given-name">
+    <div class="row"><button id="enterBtn" class="pillbtn" type="button">Альбомға кіру</button><button id="newBtn" class="pillbtn ghost" type="button">Жаңа альбом жасау</button></div>
+    <p id="authMsg" class="msg" role="status"></p>
+    <div id="keys" class="keys"></div>
+  </section>
+
+  <section id="how" class="how">
+    <div class="sec-title"><h2>Қалай жұмыс істейді</h2></div>
+    <div class="steps">
+      <div class="step"><i>1</i><h3>Альбом жаса</h3><p>Атын қойып, жаңа альбом ашасың. Екі кілт беріледі.</p></div>
+      <div class="step"><i>2</i><h3>Кілтті бөліс</h3><p>Қатысушы кілтін достарыңа жібер, олар да қоса алады.</p></div>
+      <div class="step"><i>3</i><h3>Естелік қос</h3><p>Фото мен видеоны жүктесең, ол рамкаға ілінеді.</p></div>
+      <div class="step"><i>4</i><h3>Бірге көр</h3><p>Рамканы басып үлкейт, ұнағанын телефонға жүктеп ал.</p></div>
+    </div>
+  </section>
+</div>
+
+<section id="album" hidden>
+  <div class="ahead">
+    <div><p class="who" id="who"></p><h2 id="title"></h2></div>
+    <button id="leave" class="pillbtn ghost" type="button">Шығу</button>
+  </div>
+  <div id="grid" class="frames"></div>
+  <p class="hint">Естелікті ашу үшін рамканы бас</p>
+  <p id="upMsg" class="msg" role="status"></p>
+  <nav class="dock" aria-label="Альбом">
+    <label class="pill">Файл қосу<input type="file" id="files" multiple accept="image/*,video/*"></label>
+    <div class="pill pager"><button id="prev" type="button" aria-label="Алдыңғы бет">‹</button><span id="wallLabel"></span><button id="next" type="button" aria-label="Келесі бет">›</button></div>
+  </nav>
+</section>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true">
+  <div class="lbbox">
+    <div id="lbMedia"></div>
+    <div class="lbbar"><span id="lbBy"></span>
+      <div class="row"><button id="lbDl" type="button">Жүктеп алу</button><button id="lbDel" class="del" type="button">Өшіру</button><button id="lbClose" type="button">Жабу</button></div>
+    </div>
+  </div>
+</div>
+
+<footer class="wrap foot"><b>MEMORY</b><span class="hand">Естеліктер мәңгі</span></footer>
+
+<script>
+const SUPABASE_URL = 'https://vmwakryzrwrgfnubxxlg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5--KipBWE2bJzlG-ef9mwA_l9-7acrU';
+const BUCKET = 'memory-photos';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+let album = null, role = null, key = '', who = '';
+
+function mk(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function say(id, text, err) { const e = $(id); e.textContent = text; e.className = 'msg' + (err ? ' err' : ''); }
+function genKey(p) {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(8); crypto.getRandomValues(a);
+  return p + '-' + [...a].map(x => abc[x % abc.length]).join('');
+}
+
+$('newBtn').onclick = async () => {
+  const name = $('aName').value.trim(), person = $('pName').value.trim();
+  if (!name || !person) return say('authMsg', 'Альбом атауы мен атыңды жаз.', true);
+  const adminKey = genKey('ADM'), userKey = genKey('USR');
+  say('authMsg', 'Альбом жасалуда...');
+  const { data, error } = await sb.rpc('create_album', { p_name: name, p_admin: adminKey, p_user: userKey });
+  if (error) return say('authMsg', 'Қате: ' + error.message, true);
+  say('authMsg', '');
+  const box = $('keys'); box.style.display = 'block'; box.replaceChildren();
+  const p1 = mk('p'); p1.append('Админ кілті (қосу және өшіру): ', mk('code', adminKey));
+  const p2 = mk('p'); p2.append('Қатысушы кілті (тек қосу): ', mk('code', userKey));
+  const go = mk('button', 'Админ ретінде кіру'); go.onclick = () => openAlbum(data, name, 'admin', adminKey, person);
+  box.append(mk('p', 'Альбом дайын. Кілттерді сақта, қайта көрсетілмейді.'), p1, p2, go);
+};
+
+$('enterBtn').onclick = async () => {
+  const name = $('aName').value.trim(), k = $('aKey').value.trim(), person = $('pName').value.trim();
+  if (!name || !k || !person) return say('authMsg', 'Атауын, кілтін және атыңды жаз.', true);
+  say('authMsg', 'Тексерілуде...');
+  const { data, error } = await sb.rpc('enter_album', { p_name: name, p_key: k });
+  if (error) return say('authMsg', 'Қате: ' + error.message, true);
+  if (!data || !data.length) return say('authMsg', 'Альбом немесе кілт дұрыс емес.', true);
+  say('authMsg', '');
+  openAlbum(data[0].id, data[0].name, data[0].role, k, person);
+};
+
+function saveSession(name, k, person) { try { localStorage.setItem('memory-session', JSON.stringify({ name, key: k, person })); } catch (e) {} }
+function clearSession() { try { localStorage.removeItem('memory-session'); } catch (e) {} }
+
+function openAlbum(id, name, r, k, person) {
+  saveSession(name, k, person); lastSig = '';
+  album = { id, name }; wallNo = 0; role = r; key = k; who = person;
+  $('landing').hidden = true; $('album').hidden = false; window.scrollTo(0, 0);
+  $('title').textContent = name;
+  $('who').textContent = (r === 'admin' ? 'Админ' : 'Қатысушы') + ': ' + person;
+  loadGallery();
+}
+$('leave').onclick = () => {
+  clearSession(); album = null; key = ''; $('album').hidden = true; $('landing').hidden = false; window.scrollTo(0, 0);
+  $('grid').replaceChildren(); $('aKey').value = '';
+};
+
+const PER = 12, K = [0.85, 1, 1.3, 1.1];
+let items = [], wallNo = 0, cur = null, armed = false, lastSig = '', uploading = false;
+function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+
+async function loadGallery(silent) {
+  const { data, error } = await sb.from('photos').select('*').eq('album_id', album.id).order('created_at', { ascending: false });
+  if (error) { if (!silent) $('grid').replaceChildren(mk('p', 'Қате: ' + error.message, 'empty')); return; }
+  const sig = data.map(d => d.id).join();
+  if (silent && sig === lastSig) return;
+  lastSig = sig; items = data;
+  wallNo = Math.min(wallNo, Math.max(1, Math.ceil(items.length / PER)) - 1);
+  renderWall();
+}
+
+function renderWall() {
+  const g = $('grid'); g.replaceChildren();
+  const walls = Math.max(1, Math.ceil(items.length / PER));
+  $('wallLabel').textContent = 'Бет ' + (wallNo + 1) + ' / ' + walls;
+  $('prev').disabled = wallNo === 0; $('next').disabled = wallNo >= walls - 1;
+  if (!items.length) { g.append(mk('p', 'Альбом бос. Төмендегі «Файл қосу» арқылы бірінші естелікті қос.', 'empty')); return; }
+  for (const [idx, it] of items.slice(wallNo * PER, (wallNo + 1) * PER).entries()) {
+    const h = hash(it.id), isVideo = it.file_type === 'video';
+    const fr = mk('button', null, 'fr f' + (h % 4) + (isVideo ? ' vid' : ''));
+    fr.type = 'button'; fr.style.setProperty('--k', K[(h >> 3) % 4]); fr.style.animationDelay = (idx * 40) + 'ms';
+    fr.setAttribute('aria-label', it.uploader_name + ' қосқан ' + (isVideo ? 'видеоны' : 'суретті') + ' ашу');
+    if (isVideo) { const v = document.createElement('video'); v.src = it.file_url + '#t=0.1'; v.preload = 'metadata'; v.muted = true; v.playsInline = true; fr.append(v); }
+    else { const im = document.createElement('img'); im.src = it.file_url; im.alt = ''; im.loading = 'lazy'; fr.append(im); }
+    fr.onclick = () => openItem(it);
+    g.append(fr);
+  }
+}
+
+function openItem(it) {
+  cur = it;
+  const m = $('lbMedia'); m.replaceChildren();
+  const el = document.createElement(it.file_type === 'video' ? 'video' : 'img');
+  if (it.file_type === 'video') { el.controls = true; el.autoplay = true; el.playsInline = true; } else { el.alt = ''; }
+  el.src = it.file_url; m.append(el);
+  const d = it.created_at ? new Date(it.created_at).toLocaleDateString('kk-KZ', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('lbBy').textContent = '♡ ' + it.uploader_name + (d ? ' · ' + d : '');
+  $('lbDel').style.display = role === 'admin' ? '' : 'none';
+  $('lbDel').textContent = 'Өшіру'; armed = false;
+  $('lb').style.display = 'flex';
+}
+function closeItem() { $('lb').style.display = 'none'; $('lbMedia').replaceChildren(); cur = null; }
+
+function download(it, btn) {
+  const name = (it.file_path || 'memory').split('/').pop().replace(/^\d+_/, '');
+  const url = it.file_path
+    ? sb.storage.from(BUCKET).getPublicUrl(it.file_path, { download: name }).data.publicUrl
+    : it.file_url + (it.file_url.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(name);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function shrink(file) {
+  const keep = { blob: file, name: file.name, type: file.type };
+  if (/gif|svg/.test(file.type)) return keep;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const r = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+    if (blob && blob.size < file.size) return { blob, name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg' };
+  } catch (e) {}
+  return keep;
+}
+
+$('files').addEventListener('change', async e => {
+  if (!album) return;
+  const list = [...e.target.files].filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'));
+  uploading = true; let ok = 0;
+  for (let i = 0; i < list.length; i++) {
+    const file = list[i], isVideo = file.type.startsWith('video/');
+    say('upMsg', 'Жүктелуде ' + (i + 1) + ' / ' + list.length + ': ' + file.name);
+    const up = isVideo ? { blob: file, name: file.name, type: file.type } : await shrink(file);
+    const safe = up.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = album.id + '/' + Date.now() + '_' + safe;
+    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, up.blob, { contentType: up.type });
+    if (upErr) { say('upMsg', 'Жүктеу қатесі: ' + upErr.message, true); continue; }
+    const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const { error } = await sb.from('photos').insert([{ album_id: album.id, file_url: url, file_path: path, file_type: isVideo ? 'video' : 'image', uploader_name: who }]);
+    if (error) { say('upMsg', 'Сақтау қатесі: ' + error.message, true); continue; }
+    ok++;
+  }
+  uploading = false;
+  if (ok) say('upMsg', 'Дайын: ' + ok + ' файл қосылды.');
+  e.target.value = '';
+  wallNo = 0; loadGallery();
+});
+
+$('prev').onclick = () => { wallNo--; renderWall(); };
+$('next').onclick = () => { wallNo++; renderWall(); };
+$('lbClose').onclick = closeItem;
+$('lb').onclick = e => { if (e.target === $('lb')) closeItem(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeItem(); });
+$('lbDl').onclick = () => { if (cur) download(cur, $('lbDl')); };
+$('lbDel').onclick = async () => {
+  if (!cur) return;
+  const b = $('lbDel');
+  if (!armed) { armed = true; b.textContent = 'Растау'; setTimeout(() => { armed = false; b.textContent = 'Өшіру'; }, 3000); return; }
+  armed = false; b.disabled = true;
+  const { data: path, error } = await sb.rpc('delete_photo', { p_photo: cur.id, p_key: key });
+  b.disabled = false;
+  if (error) { say('upMsg', 'Өшіру қатесі: ' + error.message, true); closeItem(); return; }
+  if (path) await sb.storage.from(BUCKET).remove([path]);
+  closeItem(); loadGallery();
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+setInterval(() => {
+  if (album && !document.hidden && !uploading && $('lb').style.display !== 'flex') loadGallery(true);
+}, 12000);
+
+(async () => {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('memory-session') || 'null'); } catch (e) {}
+  if (!s) return;
+  say('authMsg', 'Альбом ашылуда...');
+  const { data } = await sb.rpc('enter_album', { p_name: s.name, p_key: s.key });
+  if (data && data.length) { say('authMsg', ''); openAlbum(data[0].id, data[0].name, data[0].role, s.key, s.person); }
+  else { clearSession(); say('authMsg', ''); }
+})();
+</script>
+</body>
+</html>
